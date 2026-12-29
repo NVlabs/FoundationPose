@@ -163,11 +163,13 @@ class BopBaseReader:
     self.zfar = zfar
 
     self.K_table = {}
+    self.depth_scale_table = {}
     with open(f'{self.base_dir}/scene_camera.json','r') as ff:
       info = json.load(ff)
     for k in info:
-      self.K_table[f'{int(k):06d}'] = np.array(info[k]['cam_K']).reshape(3,3)
-      self.bop_depth_scale = info[k]['depth_scale']
+      id_str = f'{int(k):06d}'
+      self.K_table[id_str] = np.array(info[k]['cam_K']).reshape(3,3)
+      self.depth_scale_table[id_str] = info[k]['depth_scale']
 
     if os.path.exists(f'{self.base_dir}/scene_gt.json'):
       with open(f'{self.base_dir}/scene_gt.json','r') as ff:
@@ -250,7 +252,7 @@ class BopBaseReader:
       depth = cv2.imread(depth_file,-1)/1e3
     else:
       depth_file = self.color_files[i].replace('rgb','depth').replace('gray','depth')
-      depth = cv2.imread(depth_file,-1)*1e-3*self.bop_depth_scale
+      depth = cv2.imread(depth_file,-1)*1e-3*self.depth_scale_table[self.id_strs[i]]
     if self.resize!=1:
       depth = cv2.resize(depth, fx=self.resize, fy=self.resize, dsize=None, interpolation=cv2.INTER_NEAREST)
     depth[depth<0.001] = 0
