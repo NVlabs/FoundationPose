@@ -195,7 +195,9 @@ class BopBaseReader:
   def get_K(self, i_frame):
     K = self.K_table[self.id_strs[i_frame]]
     if self.resize!=1:
-      K[:2,:2] *= self.resize
+      # Keep the cached intrinsics in the original image coordinates.
+      K = K.astype(float)
+      K[:2] *= self.resize
     return K
 
 

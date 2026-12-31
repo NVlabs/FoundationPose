@@ -73,7 +73,7 @@ def run_pose_estimation_worker(reader, i_frames, est:FoundationPose=None, debug=
 
     est.gt_pose = reader.get_gt_pose(i_frame, ob_id)
 
-    pose = est.register(K=reader.K, rgb=color, depth=depth, ob_mask=ob_mask, ob_id=ob_id)
+    pose = est.register(K=reader.get_K(i_frame), rgb=color, depth=depth, ob_mask=ob_mask, ob_id=ob_id)
     logging.info(f"pose:\n{pose}")
 
     if debug>=3:
